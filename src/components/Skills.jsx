@@ -1,59 +1,146 @@
 import { motion } from "framer-motion";
-import { Monitor, Server, Wrench } from "lucide-react";
-import Reveal from "./Reveal";
-import { skillGroups } from "../data/skills";
+import { Monitor, Server, Wrench, Sparkles } from "lucide-react";
+import { skillGroups, currentlyLearning } from "../data/skills";
+import TechIcon from "./TechIcon";
 
-const iconMap = {
-  Monitor: <Monitor size={20} />,
-  Server: <Server size={20} />,
-  Wrench: <Wrench size={20} />
+const categoryIconMap = {
+  Frontend: Monitor,
+  Backend: Server,
+  "Tools & Deploy": Wrench,
 };
 
 export default function Skills() {
   return (
-    <section id="skills" className="relative py-28 px-5 md:px-8 bg-slate-950 overflow-hidden">
-      {/* Background Glows */}
-      <div aria-hidden="true" className="absolute right-0 top-20 h-72 w-72 rounded-full bg-cyan-500/5 blur-[160px]" />
-      <div aria-hidden="true" className="absolute left-0 bottom-0 h-72 w-72 rounded-full bg-indigo-500/5 blur-[160px]" />
+    <section
+      id="skills"
+      className="relative py-24 md:py-32 px-5 md:px-8 overflow-hidden"
+    >
+      {/* ambient glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-20 h-72 w-72 rounded-full bg-pine/5 blur-[160px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 bottom-0 h-72 w-72 rounded-full bg-terracotta/5 blur-[160px]"
+      />
 
-      <div className="max-w-[1320px] mx-auto relative">
-        <Reveal>
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-cyan-400 mb-3">
-            Skills
-          </p>
-          <h2 className="text-3xl md:text-4xl font-semibold text-white mb-4">
-            Technologies I enjoy working with.
+      <div className="max-w-6xl mx-auto relative">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6 }}
+          className="mb-12 md:mb-16 max-w-2xl"
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-pine">
+              Skills
+            </span>
+            <span className="h-px w-16 bg-pine/40" />
+          </div>
+          <h2 className="font-display text-3xl md:text-5xl font-semibold text-ink leading-tight mb-4">
+            Tools I use to{" "}
+            <span className="bg-gradient-to-r from-terracotta to-pine bg-clip-text text-transparent">
+              ship real products.
+            </span>
           </h2>
-          <p className="text-slate-400 max-w-lg mb-16">
-            The tools I use to build fast, accessible, and scalable web applications.
+          <p className="text-inkmuted max-w-xl text-base md:text-lg leading-relaxed">
+            A working stack — not a checklist. Every tool here has been used
+            in at least one project currently live in production.
           </p>
-        </Reveal>
+        </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {skillGroups.map((group, gi) => (
-            <Reveal key={group.title} delay={gi * 0.1}>
-              <div className="group p-6 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-cyan-500/30 hover:bg-white/[0.06] hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(6,182,212,.08)] transition-[transform,border-color,background-color,box-shadow] duration-300">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
-                    {iconMap[group.icon]}
+        {/* Category grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+          {skillGroups.map((group, gi) => {
+            const CategoryIcon = categoryIconMap[group.title] || Wrench;
+            const a = group.accent;
+            return (
+              <motion.div
+                key={group.title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{
+                  duration: 0.55,
+                  delay: gi * 0.08,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className={`group relative p-6 rounded-2xl bg-white/[0.02] border border-line ${a.hoverBorder} hover:bg-white/[0.04] ${a.shadow} transition-all duration-300`}
+              >
+                {/* Category header */}
+                <div className="flex items-center justify-between mb-5">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`p-2 rounded-lg ${a.bg} border ${a.border} ${a.text}`}
+                    >
+                      <CategoryIcon size={16} />
+                    </div>
+                    <h3 className="font-semibold text-ink">{group.title}</h3>
                   </div>
-                  <h3 className="font-semibold text-white">{group.title}</h3>
+                  <span
+                    className={`text-[10px] font-mono ${a.text} opacity-70`}
+                  >
+                    {group.items.length} skills
+                  </span>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                {/* Skill pills with icons */}
+                <div className="flex flex-wrap gap-1.5">
                   {group.items.map((skill) => (
-                    <span 
-                      key={skill}
-                      className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/5 text-sm text-slate-300 hover:border-cyan-500/50 hover:text-cyan-300 transition-colors"
+                    <span
+                      key={skill.name}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-line text-xs text-inkmuted ${a.hoverBorder} ${a.hoverText} transition-colors`}
                     >
-                      {skill}
+                      <TechIcon
+                        name={skill.icon}
+                        size={11}
+                        className={a.text}
+                      />
+                      {skill.name}
                     </span>
                   ))}
                 </div>
-              </div>
-            </Reveal>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
+
+        {/* Currently learning strip */}
+        {currentlyLearning.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.55, delay: 0.2 }}
+            className="mt-8 md:mt-10 p-5 md:p-6 rounded-2xl border border-dashed border-line bg-white/[0.01]"
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-inkmuted">
+                <Sparkles size={12} className="text-terracotta" />
+                Currently learning
+              </span>
+              <span className="hidden md:block h-4 w-px bg-line" />
+              <div className="flex flex-wrap gap-1.5">
+                {currentlyLearning.map((skill) => (
+                  <span
+                    key={skill.name}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-line text-xs text-inkmuted hover:border-terracotta/40 hover:text-terracotta transition-colors"
+                  >
+                    <TechIcon
+                      name={skill.icon}
+                      size={11}
+                      className="text-terracotta"
+                    />
+                    {skill.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
       </div>
     </section>
   );

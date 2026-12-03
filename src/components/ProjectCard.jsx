@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ExternalLink, Github, ArrowUpRight, Sparkles } from "lucide-react";
+import TechBadge from "./TechBadge";
 
 const cardMotion = {
   initial: { opacity: 0, y: 28 },
@@ -9,7 +10,6 @@ const cardMotion = {
   transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
 };
 
-// ── Visual (image বা gradient placeholder) ─────────────────
 function ProjectVisual({ project, className = "" }) {
   const accent = project.accentColor;
   const hasImage = Boolean(project.image);
@@ -64,7 +64,6 @@ function ProjectVisual({ project, className = "" }) {
   );
 }
 
-// ── Grid card ───────────────────────────────────────────────
 export function ProjectCard({ project, index = 0 }) {
   const accent = project.accentColor;
 
@@ -100,15 +99,16 @@ export function ProjectCard({ project, index = 0 }) {
           ))}
         </ul>
 
+        {/* ⬇️ Tech badges with icons */}
         <div className="flex flex-wrap gap-1.5 mb-5">
           {project.stack.slice(0, 4).map((t) => (
-            <span
-              key={t}
-              className="text-[10px] font-mono px-2 py-1 rounded-md border border-line text-inkmuted"
-            >
-              {t}
-            </span>
+            <TechBadge key={t} name={t} accentText={accent.text} />
           ))}
+          {project.stack.length > 4 && (
+            <span className="inline-flex items-center text-[10px] font-mono px-2 py-1 rounded-md text-inkmuted">
+              +{project.stack.length - 4} more
+            </span>
+          )}
         </div>
 
         <div className="mt-auto flex items-center gap-2 pt-2 border-t border-line">
@@ -140,7 +140,6 @@ export function ProjectCard({ project, index = 0 }) {
   );
 }
 
-// ── Featured hero card (AmbuLink) ───────────────────────────
 export function FeaturedProject({ project }) {
   const accent = project.accentColor;
 
@@ -157,7 +156,6 @@ export function FeaturedProject({ project }) {
         className={`pointer-events-none absolute -top-32 -right-32 w-96 h-96 rounded-full bg-gradient-to-br ${accent.gradient} opacity-20 blur-3xl`}
       />
 
-      {/* Left: content */}
       <div className="relative order-2 md:order-1">
         <div className="flex items-center gap-2 mb-5">
           <span
@@ -182,10 +180,7 @@ export function FeaturedProject({ project }) {
 
         <ul className="space-y-2.5 mb-7">
           {project.highlights.map((h) => (
-            <li
-              key={h}
-              className="flex items-start gap-3 text-sm text-ink/90"
-            >
+            <li key={h} className="flex items-start gap-3 text-sm text-ink/90">
               <span
                 className={`mt-1.5 w-1.5 h-1.5 rounded-full ${accent.bg} shrink-0`}
               />
@@ -194,14 +189,10 @@ export function FeaturedProject({ project }) {
           ))}
         </ul>
 
+        {/* ⬇️ Tech badges with icons */}
         <div className="flex flex-wrap gap-1.5 mb-7">
           {project.stack.map((t) => (
-            <span
-              key={t}
-              className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-line text-inkmuted"
-            >
-              {t}
-            </span>
+            <TechBadge key={t} name={t} accentText={accent.text} />
           ))}
         </div>
 
@@ -231,7 +222,6 @@ export function FeaturedProject({ project }) {
         </div>
       </div>
 
-      {/* Right: visual */}
       <div className="relative order-1 md:order-2">
         <ProjectVisual
           project={project}
